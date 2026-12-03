@@ -1,25 +1,32 @@
 import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
-export default function App() {
+import ListeEkrani from './screens/ListeEkrani';
+import DetayEkrani from './screens/DetayEkrani';
+import KaydedilenlerEkrani from './screens/KaydedilenlerEkrani';
+
+const Stack = createNativeStackNavigator();
+const Tab = createBottomTabNavigator();
+
+function Sekmeler() {
   return (
-    <View style={styles.container}>
-      <Text style={styles.yazi}>Vikipedi uygulamasi</Text>
-    </View>
+    <Tab.Navigator>
+      <Tab.Screen name="Liste" component={ListeEkrani} />
+      <Tab.Screen name="Kaydedilenler" component={KaydedilenlerEkrani} />
+    </Tab.Navigator>
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#fff',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  yazi:{
-	  color: 'red',
-  },
-});
+export default function App() {
+  return (
+    <NavigationContainer>
+      <Stack.Navigator>
+        <Stack.Screen name="Sekmeler" component={Sekmeler} options={{ headerShown: false }} />
+        <Stack.Screen name="Detay" component={DetayEkrani} />
+      </Stack.Navigator>
+      <StatusBar style="auto" />
+    </NavigationContainer>
+  );
+}
