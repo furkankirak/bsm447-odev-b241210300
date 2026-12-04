@@ -5,7 +5,7 @@ export default function DetayEkrani({ route }) {
 
   return (
     <View style={styles.kutu}>
-      <Text>Detay: {kayit.baslik}</Text>
+      <Text>Detay: {kayit.titles.normalized}</Text>
     </View>
   );
 }
