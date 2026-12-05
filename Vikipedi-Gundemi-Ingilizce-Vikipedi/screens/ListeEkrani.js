@@ -1,11 +1,46 @@
 import { useState, useEffect } from 'react';
-import { View, Text, FlatList, Pressable, ActivityIndicator, StyleSheet } from 'react-native';
+import { View, Text, FlatList, Pressable, ActivityIndicator, Image, StyleSheet } from 'react-native';
 
 function tarihYolu(tarih) {
   const yil = tarih.getFullYear();
   const ay = String(tarih.getMonth() + 1).padStart(2, '0');
   const gun = String(tarih.getDate()).padStart(2, '0');
   return `${yil}/${ay}/${gun}`;
+}
+
+// 12400 → "12,4 B", 1250000 → "1,3 Mn"
+function sayiKisalt(sayi) {
+  if (sayi >= 1000000) return (sayi / 1000000).toFixed(1).replace('.', ',') + ' Mn';
+  if (sayi >= 1000) return (sayi / 1000).toFixed(1).replace('.', ',') + ' B';
+  return String(sayi);
+}
+
+// Tek bir satır: makaleyi ve listedeki en yüksek görüntülenmeyi prop olarak alır
+function MakaleSatiri({ makale, enYuksek, onPress }) {
+  const oran = makale.views / enYuksek; // 0 ile 1 arası
+  const resim = makale.thumbnail?.source;
+
+  return (
+    <Pressable style={styles.satir} onPress={onPress}>
+      {resim ? (
+        <Image source={{ uri: resim }} style={styles.resim} />
+      ) : (
+        <View style={[styles.resim, styles.resimYok]} />
+      )}
+      <View style={styles.bilgi}>
+        <Text style={styles.baslik}>
+          <Text style={styles.sira}>{makale.rank}. </Text>
+          {makale.titles.normalized}
+        </Text>
+        <View style={styles.cubukSatiri}>
+          <View style={styles.cubukZemin}>
+            <View style={[styles.cubukDolu, { width: `${oran * 100}%` }]} />
+          </View>
+          <Text style={styles.sayi}>{sayiKisalt(makale.views)}</Text>
+        </View>
+      </View>
+    </Pressable>
+  );
 }
 
 export default function ListeEkrani({ navigation }) {
@@ -56,18 +91,18 @@ export default function ListeEkrani({ navigation }) {
     );
   }
 
+  const enYuksek = Math.max(...makaleler.map((m) => m.views));
+
   return (
     <FlatList
       data={makaleler}
       keyExtractor={(item) => String(item.pageid)}
       renderItem={({ item }) => (
-        <Pressable
-          style={styles.satir}
+        <MakaleSatiri
+          makale={item}
+          enYuksek={enYuksek}
           onPress={() => navigation.navigate('Detay', { kayit: item })}
-        >
-          <Text style={styles.sira}>{item.rank}</Text>
-          <Text style={styles.baslik}>{item.titles.normalized}</Text>
-        </Pressable>
+        />
       )}
     />
   );
@@ -75,7 +110,14 @@ export default function ListeEkrani({ navigation }) {
 
 const styles = StyleSheet.create({
   orta: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  satir: { flexDirection: 'row', padding: 12, borderBottomWidth: 1, borderColor: '#ddd' },
-  sira: { width: 32, fontWeight: 'bold' },
-  baslik: { flex: 1 },
+  satir: { flexDirection: 'row', padding: 10, borderBottomWidth: 1, borderColor: '#ddd', alignItems: 'center' },
+  resim: { width: 56, height: 56, borderRadius: 6, marginRight: 10 },
+  resimYok: { backgroundColor: '#e5e5e5' },
+  bilgi: { flex: 1 },
+  sira: { fontWeight: 'bold', color: '#555' },
+  baslik: { fontSize: 15, marginBottom: 6 },
+  cubukSatiri: { flexDirection: 'row', alignItems: 'center' },
+  cubukZemin: { flex: 1, height: 8, backgroundColor: '#eee', borderRadius: 4, overflow: 'hidden' },
+  cubukDolu: { height: '100%', backgroundColor: '#3366cc' },
+  sayi: { width: 60, textAlign: 'right', fontSize: 12, color: '#555' },
 });
