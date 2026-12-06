@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { View, Text, FlatList, Pressable, ActivityIndicator, Image, StyleSheet } from 'react-native';
+import { View, Text, FlatList, Pressable, ActivityIndicator, Image, TextInput, StyleSheet } from 'react-native';
 
 function tarihYolu(tarih) {
   const yil = tarih.getFullYear();
@@ -15,7 +15,7 @@ function sayiKisalt(sayi) {
   return String(sayi);
 }
 
-// Tek bir satır: makaleyi ve listedeki en yüksek görüntülenmeyi prop olarak alır
+//  makaleyi ve listedeki en yüksek görüntülenmeyi prop olarak alır
 function MakaleSatiri({ makale, enYuksek, onPress }) {
   const oran = makale.views / enYuksek; // 0 ile 1 arası
   const resim = makale.thumbnail?.source;
@@ -47,6 +47,7 @@ export default function ListeEkrani({ navigation }) {
   const [makaleler, setMakaleler] = useState([]);
   const [yukleniyor, setYukleniyor] = useState(true);
   const [hata, setHata] = useState(null);
+  const [arama, setArama] = useState('');
 
   async function veriCek() {
     try {
@@ -93,23 +94,51 @@ export default function ListeEkrani({ navigation }) {
 
   const enYuksek = Math.max(...makaleler.map((m) => m.views));
 
+  // büyük/küçük harfe duyarsız süzme
+  const aranan = arama.trim().toLowerCase();
+  const filtrelenmis = makaleler.filter((m) =>
+    m.titles.normalized.toLowerCase().includes(aranan)
+  );
+
   return (
-    <FlatList
-      data={makaleler}
-      keyExtractor={(item) => String(item.pageid)}
-      renderItem={({ item }) => (
-        <MakaleSatiri
-          makale={item}
-          enYuksek={enYuksek}
-          onPress={() => navigation.navigate('Detay', { kayit: item })}
-        />
-      )}
-    />
+    <View style={styles.ekran}>
+      <TextInput
+        style={styles.arama}
+        placeholder="Makale ara..."
+        value={arama}
+        onChangeText={setArama}
+        autoCorrect={false}
+      />
+
+      {/*  kayıt sayısı / sonuç yok */}
+      <Text style={styles.sayac}>
+        {filtrelenmis.length > 0 ? `${filtrelenmis.length} kayıt` : 'Sonuç bulunamadı'}
+      </Text>
+
+      <FlatList
+        data={filtrelenmis}
+        keyExtractor={(item) => String(item.pageid)}
+        renderItem={({ item }) => (
+          <MakaleSatiri
+            makale={item}
+            enYuksek={enYuksek}
+            onPress={() => navigation.navigate('Detay', { kayit: item })}
+          />
+        )}
+      />
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  orta: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  orta: { 
+  flex: 1, 
+  alignItems: 'center', 
+  justifyContent: 'center' 
+  },
+  ekran: { flex: 1 },
+  arama: { margin: 10, marginBottom: 4, padding: 10, borderWidth: 1, borderColor: '#ccc', borderRadius: 8, backgroundColor: '#fff' },
+  sayac: { marginHorizontal: 12, marginBottom: 6, color: '#555' },
   satir: { flexDirection: 'row', padding: 10, borderBottomWidth: 1, borderColor: '#ddd', alignItems: 'center' },
   resim: { width: 56, height: 56, borderRadius: 6, marginRight: 10 },
   resimYok: { backgroundColor: '#e5e5e5' },
