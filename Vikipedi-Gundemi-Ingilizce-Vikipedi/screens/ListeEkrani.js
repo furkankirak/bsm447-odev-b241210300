@@ -56,7 +56,15 @@ export default function ListeEkrani({ navigation }) {
       for (let i = 1; i <= 3; i++) {
         tarih.setDate(tarih.getDate() - 1);
         const adres = `https://en.wikipedia.org/api/rest_v1/feed/featured/${tarihYolu(tarih)}`;
-        const cevap = await fetch(adres);
+const cevap = await fetch(adres, {
+  headers: {
+    'User-Agent': 'VikipediGundemi/1.0 (BSM447 mobil odevi)',
+    'Api-User-Agent': 'VikipediGundemi/1.0 (BSM447 mobil odevi)',
+  },
+});
+if (!cevap.ok) {
+  throw new Error('Sunucu hatası: ' + cevap.status);
+}
         const veri = await cevap.json();
         const liste = veri.mostread?.articles;
         if (liste && liste.length > 0) {
