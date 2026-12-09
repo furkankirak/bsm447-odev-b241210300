@@ -15,10 +15,16 @@
         "foregroundImage": "./assets/iconyeni.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
-      }
+      },
+      "package": "com.b241210300.vikipedigundemi"
     },
     "web": {
       "favicon": "./assets/faviconyeni.png"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "950fd979-9cf3-45c7-9a3c-0afaf8a75950"
+      }
     }
   }
 }
