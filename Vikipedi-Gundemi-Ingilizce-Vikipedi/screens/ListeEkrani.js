@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { View, Text, FlatList, Pressable, ActivityIndicator, Image, TextInput, StyleSheet } from 'react-native';
+import { View, Text, FlatList, Pressable, ActivityIndicator, Image, TextInput, Platform, StyleSheet } from 'react-native';
 
 function tarihYolu(tarih) {
   const yil = tarih.getFullYear();
@@ -50,21 +50,24 @@ export default function ListeEkrani({ navigation }) {
   const [arama, setArama] = useState('');
 
   async function veriCek() {
+    let sonDurum = '';
     try {
       const tarih = new Date();
-      // Dünden başla, liste boşsa en fazla 3 gün geriye git
+      // Dünden başla, liste boşsa ya da gün hazır değilse en fazla 3 gün geriye git
       for (let i = 1; i <= 3; i++) {
         tarih.setDate(tarih.getDate() - 1);
         const adres = `https://en.wikipedia.org/api/rest_v1/feed/featured/${tarihYolu(tarih)}`;
-const cevap = await fetch(adres, {
-  headers: {
-    'User-Agent': 'VikipediGundemi/1.0 (BSM447 mobil odevi)',
-    'Api-User-Agent': 'VikipediGundemi/1.0 (BSM447 mobil odevi)',
-  },
-});
-if (!cevap.ok) {
-  throw new Error('Sunucu hatası: ' + cevap.status);
-}
+        // Telefonda User-Agent gönderilir; tarayıcıda (web) bu başlık CORS hatasına yol açtığı için
+        // sadece Vikipedi'nin tarayıcılar için izin verdiği Api-User-Agent gönderilir.
+        const basliklar = { 'Api-User-Agent': 'VikipediGundemi/1.0 (BSM447 mobil odevi)' };
+        if (Platform.OS !== 'web') {
+          basliklar['User-Agent'] = 'VikipediGundemi/1.0 (BSM447 mobil odevi)';
+        }
+        const cevap = await fetch(adres, { headers: basliklar });
+        if (!cevap.ok) {
+          sonDurum = 'Sunucu cevabı: ' + cevap.status;
+          continue; // bu gün olmadı, bir önceki günü dene
+        }
         const veri = await cevap.json();
         const liste = veri.mostread?.articles;
         if (liste && liste.length > 0) {
@@ -72,9 +75,9 @@ if (!cevap.ok) {
           return;
         }
       }
-      setHata('Son günlere ait liste bulunamadı.');
+      setHata('Son günlere ait liste bulunamadı. ' + sonDurum);
     } catch (e) {
-      setHata('Veri alınamadı. İnternet bağlantını kontrol et.');
+      setHata('Veri alınamadı. İnternet bağlantını kontrol et. (' + e.message + ')');
     } finally {
       setYukleniyor(false);
     }
