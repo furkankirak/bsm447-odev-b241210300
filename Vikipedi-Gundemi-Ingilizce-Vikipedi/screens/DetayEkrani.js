@@ -1,12 +1,16 @@
 import { useState, useEffect } from 'react';
-import { ScrollView, View, Text, Image, Pressable, Linking, StyleSheet } from 'react-native';
+import { ScrollView, View, Text, Pressable, Linking,Platform, StyleSheet } from 'react-native';
 import { kaydedilenleriGetir, kaydedilenleriYaz } from '../depo';
+import { Image } from 'expo-image';
 
 export default function DetayEkrani({ route }) {
   const { kayit } = route.params; // Liste'den gönderilen kayıt (global değişken yok)
   const [kayitliMi, setKayitliMi] = useState(false);
 
   const resim = kayit.thumbnail?.source;
+  const resimKaynak = Platform.OS === 'web'
+  ? { uri: resim }
+  : { uri: resim, headers: { 'User-Agent': 'VikipediGundemi/1.0 (https://github.com/furkankirak/bsm447-odev-b241210300)' } };
   const adres = kayit.content_urls?.mobile?.page;
 
   // Ekran açılınca: bu makale daha önce kaydedilmiş mi?
@@ -38,7 +42,7 @@ export default function DetayEkrani({ route }) {
 
   return (
     <ScrollView contentContainerStyle={styles.icerik}>
-      {resim && <Image source={{ uri: resim }} style={styles.resim} resizeMode="contain" />}
+      {resim && <Image source={resimKaynak} style={styles.resim} contentFit="contain" />}
 
       <Text style={styles.baslik}>{kayit.titles.normalized}</Text>
 

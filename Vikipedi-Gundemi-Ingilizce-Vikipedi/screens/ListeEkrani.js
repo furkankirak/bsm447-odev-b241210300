@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
-import { View, Text, FlatList, Pressable, ActivityIndicator, Image, TextInput, Platform, StyleSheet } from 'react-native';
-
+import { View, Text, FlatList, Pressable, ActivityIndicator, TextInput, Platform, StyleSheet } from 'react-native';
+import { Image } from 'expo-image';
 function tarihYolu(tarih) {
   const yil = tarih.getFullYear();
   const ay = String(tarih.getMonth() + 1).padStart(2, '0');
@@ -19,11 +19,14 @@ function sayiKisalt(sayi) {
 function MakaleSatiri({ makale, enYuksek, onPress }) {
   const oran = makale.views / enYuksek; // 0 ile 1 arası
   const resim = makale.thumbnail?.source;
+  const resimKaynak = Platform.OS === 'web'
+  ? { uri: resim }
+  : { uri: resim, headers: { 'User-Agent': 'VikipediGundemi/1.0 (https://github.com/furkankirak/bsm447-odev-b241210300)' } };
 
   return (
     <Pressable style={styles.satir} onPress={onPress}>
       {resim ? (
-        <Image source={{ uri: resim }} style={styles.resim} />
+        <Image source={resimKaynak} style={styles.resim} onError={(e) => console.log('Resim hatası:', resim, e.nativeEvent.error)}/>
       ) : (
         <View style={[styles.resim, styles.resimYok]} />
       )}
