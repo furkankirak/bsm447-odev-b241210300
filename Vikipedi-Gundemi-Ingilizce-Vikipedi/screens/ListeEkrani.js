@@ -62,9 +62,9 @@ export default function ListeEkrani({ navigation }) {
         const adres = `https://en.wikipedia.org/api/rest_v1/feed/featured/${tarihYolu(tarih)}`;
         // Telefonda User-Agent gönderilir; tarayıcıda (web) bu başlık CORS hatasına yol açtığı için
         // sadece Vikipedi'nin tarayıcılar için izin verdiği Api-User-Agent gönderilir.
-        const basliklar = { 'Api-User-Agent': 'VikipediGundemi/1.0 (BSM447 mobil odevi)' };
+        const basliklar = { 'Api-User-Agent': 'VikipediGundemi/1.0 (https://github.com/furkankirak/bsm447-odev-b241210300)' };
         if (Platform.OS !== 'web') {
-          basliklar['User-Agent'] = 'VikipediGundemi/1.0 (BSM447 mobil odevi)';
+          basliklar['User-Agent'] = 'VikipediGundemi/1.0 (https://github.com/furkankirak/bsm447-odev-b241210300)';
         }
         const cevap = await fetch(adres, { headers: basliklar });
         if (!cevap.ok) {

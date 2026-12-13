@@ -27,7 +27,8 @@
       }
     },
     "plugins": [
-      "expo-image"
+      "expo-image",
+      "expo-status-bar"
     ]
   }
 }

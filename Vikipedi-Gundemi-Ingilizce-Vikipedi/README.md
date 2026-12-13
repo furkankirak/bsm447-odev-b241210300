@@ -29,8 +29,8 @@ Navigasyon: React Navigation ile Bottom Tab (Liste, Kaydedilenler) + Stack (Deta
 
 ## Bağlantılar
 
-- **APK:** LOREMIPSUM
-- **Ekran kaydı (en fazla 1 dakika):** LOREMIPSUM
+- **APK:** https://expo.dev/artifacts/eas/2giwPGdczUWOON0ytjYymSxAG_eI_WXf2lTCSLyVP4c.apk
+- **Ekran kaydı:** https://youtu.be/_WGFqBNlPsg
 
 ## Çalıştırma
 
