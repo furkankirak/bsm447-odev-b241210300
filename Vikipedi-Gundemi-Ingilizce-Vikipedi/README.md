@@ -29,8 +29,8 @@ Navigasyon: React Navigation ile Bottom Tab (Liste, Kaydedilenler) + Stack (Deta
 
 ## Bağlantılar
 
-- **APK:** https://expo.dev/artifacts/eas/2giwPGdczUWOON0ytjYymSxAG_eI_WXf2lTCSLyVP4c.apk
-- **Ekran kaydı:** https://youtu.be/_WGFqBNlPsg
+- **APK:** https://expo.dev/artifacts/eas/-HKm5m8c4cfRUDGbAH45J0-twT3sysntdHJAQGLj9vc.apk
+- **Ekran kaydı:** https://youtu.be/AC7xCfG9TPA
 
 ## Çalıştırma
 
